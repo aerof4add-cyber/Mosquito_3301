@@ -6,10 +6,10 @@
   <title>КОМАР 3301 // ФИНАЛ</title>
   <style>
     :root {
-      --bg: #05070c;
+      --bg: #020106;
       --voice-a: #6fd3ff;
       --voice-b: #68f5a8;
-      --muted: #8b95a5;
+      --muted: #9aa6ba;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -23,19 +23,22 @@
       position: relative;
       width: 100%;
       height: 100%;
-      background:
-        radial-gradient(circle at 50% 35%, rgba(111, 211, 255, 0.08), transparent 55%),
-        repeating-linear-gradient(
-          to bottom,
-          rgba(255, 255, 255, 0.02) 0px,
-          rgba(255, 255, 255, 0.02) 1px,
-          transparent 1px,
-          transparent 4px
-        );
+      background: #020106;
+    }
+    #portal {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      z-index: 0;
     }
     .scroll-wrap {
-      position: absolute;
-      inset: 0;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
       display: flex;
       justify-content: center;
       overflow: hidden;
@@ -45,7 +48,8 @@
       width: min(680px, 100%);
       padding-top: 105vh;
       padding-bottom: 35vh;
-      animation: roll 34s linear forwards;
+      animation: roll 44s linear forwards;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.96);
     }
     .credits.paused { animation-play-state: paused; }
     @keyframes roll {
@@ -56,28 +60,16 @@
       font-size: 12px;
       letter-spacing: 0.2em;
       color: var(--muted);
-      margin-bottom: 18px;
+      margin-bottom: 22px;
       text-transform: uppercase;
     }
     p {
       font-size: clamp(16px, 2.2vw, 21px);
-      line-height: 1.75;
-      margin-bottom: 24px;
+      line-height: 1.8;
+      margin-bottom: 26px;
     }
     .a { color: var(--voice-a); }
     .b { color: var(--voice-b); }
-    .gift-box {
-      margin: 44px 0 28px;
-      padding: 24px;
-      border: 1px solid rgba(104, 245, 168, 0.45);
-      background: rgba(104, 245, 168, 0.06);
-    }
-    .gift-box h2 {
-      font-size: 14px;
-      letter-spacing: 0.16em;
-      color: var(--voice-b);
-      margin-bottom: 12px;
-    }
     .controls {
       position: fixed;
       right: 16px;
@@ -87,9 +79,9 @@
       z-index: 10;
     }
     button {
-      background: rgba(12, 18, 28, 0.9);
+      background: rgba(10, 14, 24, 0.9);
       color: #dbe6f5;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       padding: 8px 12px;
       font: inherit;
       font-size: 12px;
@@ -100,42 +92,115 @@
 </head>
 <body>
   <div class="stage">
+    <canvas id="portal"></canvas>
+
     <div class="scroll-wrap">
       <div class="credits" id="credits">
         <div class="tag">PROTOCOL MOSQUITO // 3301</div>
-        <p class="a">Вы расшифровали «Тигру». Вы нашли «Смешариков». Вы поймали сигнал на 01:18.</p>
-        <p class="b">Обычно такие шифры ведут в никуда. Но этот привёл домой.</p>
-        <p class="a">С Новым годом. Спасибо за тёплые вечера, смех и то, что всегда рядом.</p>
-        <p class="b">Протокол завершён. Скрипт переходит в режим выдачи трофея.</p>
 
-        <div class="gift-box">
-          <h2>ТОЧКА ВЫДАЧИ ПОДАРКА</h2>
-          <p class="b" style="margin-bottom:0;">[ВПИШИ СЮДА МЕСТО: например, нижняя полка шкафа / коробка под столом]</p>
-        </div>
+        <p class="a">Вы расшифровали «Тигру». Вы нашли «Смешариков». Вы поймали сигнал на 01:18.</p>
+        <p class="b">Поздравляю с уже наступившим новым 2027 годом.</p>
+        <p class="a">В новом году желаю тратить меньше нервов, больше спокойствия и тишины, которая не давит, а восстанавливает.</p>
+        <p class="b">Пусть поводов собраться всем вместе будет больше, а каждый день остаётся чуть свободнее предыдущего.</p>
+        <p class="a">Сигнал завершен. 2026 год тоже .</p>
       </div>
     </div>
 
     <div class="controls">
       <button id="toggleBtn" type="button">Пауза</button>
-      <button id="skipBtn" type="button">Сразу к подарку</button>
+      <button id="restartBtn" type="button">Сначала</button>
     </div>
   </div>
 
   <script>
     const credits = document.getElementById('credits');
     const toggleBtn = document.getElementById('toggleBtn');
-    const skipBtn = document.getElementById('skipBtn');
+    const restartBtn = document.getElementById('restartBtn');
 
     toggleBtn.addEventListener('click', () => {
       credits.classList.toggle('paused');
       toggleBtn.textContent = credits.classList.contains('paused') ? 'Продолжить' : 'Пауза';
     });
 
-    skipBtn.addEventListener('click', () => {
+    restartBtn.addEventListener('click', () => {
+      credits.classList.remove('paused');
       credits.style.animation = 'none';
-      credits.style.paddingTop = '12vh';
-      credits.style.transform = 'translateY(0)';
+      void credits.offsetWidth;
+      credits.style.animation = '';
+      toggleBtn.textContent = 'Пауза';
     });
+
+    const canvas = document.getElementById('portal');
+    const ctx = canvas.getContext('2d');
+
+    let w = 0, h = 0;
+    let px = 0, py = 0, tx = 0, ty = 0;
+
+    const layers = [
+      { count: 70,  size: 2, speedX: 0.04,  speedY: -0.02, color: 'rgba(130, 90, 255, 0.45)', depth: 0.15 },
+      { count: 55,  size: 2, speedX: -0.06, speedY: 0.03,  color: 'rgba(70, 210, 255, 0.40)',  depth: 0.30 },
+      { count: 45,  size: 3, speedX: 0.09,  speedY: 0.05,  color: 'rgba(215, 160, 255, 0.65)', depth: 0.50 },
+      { count: 30,  size: 2, speedX: -0.12, speedY: -0.07, color: 'rgba(110, 255, 205, 0.50)', depth: 0.75 },
+      { count: 20,  size: 3, speedX: 0.15,  speedY: -0.10, color: 'rgba(255, 255, 255, 0.85)', depth: 1.00 },
+    ];
+
+    let stars = [];
+
+    function resize() {
+      const scale = 0.5;
+      w = canvas.width = Math.max(1, Math.floor(window.innerWidth * scale));
+      h = canvas.height = Math.max(1, Math.floor(window.innerHeight * scale));
+      stars = layers.map(layer =>
+        Array.from({ length: layer.count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          phase: Math.random() * Math.PI * 2
+        }))
+      );
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('pointermove', (e) => {
+      tx = (e.clientX / window.innerWidth - 0.5) * 40;
+      ty = (e.clientY / window.innerHeight - 0.5) * 40;
+    });
+
+    function drawPortal(time) {
+      px += (tx - px) * 0.05;
+      py += (ty - py) * 0.05;
+
+      const grad = ctx.createRadialGradient(
+        w * 0.5, h * 0.5, 10,
+        w * 0.5, h * 0.5, Math.max(w, h) * 0.65
+      );
+      grad.addColorStop(0, '#120624');
+      grad.addColorStop(0.55, '#070312');
+      grad.addColorStop(1, '#010003');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      layers.forEach((layer, idx) => {
+        ctx.fillStyle = layer.color;
+        for (const s of stars[idx]) {
+          s.x = (s.x + layer.speedX + w) % w;
+          s.y = (s.y + layer.speedY + h) % h;
+
+          const ox = (s.x + px * layer.depth + w) % w;
+          const oy = (s.y + py * layer.depth + h) % h;
+          const blink = 0.65 + 0.35 * Math.sin(time * 0.004 + s.phase);
+
+          ctx.globalAlpha = blink;
+          ctx.fillRect(Math.floor(ox), Math.floor(oy), layer.size, layer.size);
+        }
+      });
+
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(drawPortal);
+    }
+
+    requestAnimationFrame(drawPortal);
   </script>
 </body>
 </html>
